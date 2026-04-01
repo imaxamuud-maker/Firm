@@ -34,17 +34,6 @@
   .submit { background: #534AB7; color: #fff; border: none; border-radius: 12px; padding: 14px 40px; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; transition: background 0.15s; }
   .submit:hover { background: #3C3489; }
   .submit:disabled { background: #ccc; cursor: default; }
-  .result-screen { display: none; }
-  .result-header { background: #3B6D11; color: #fff; border-radius: 16px; padding: 2rem; margin-bottom: 1.5rem; text-align: center; }
-  .result-header h1 { font-size: 24px; margin-bottom: 0.5rem; }
-  .result-section { background: #fff; border-radius: 16px; padding: 1.5rem; margin-bottom: 1rem; border: 0.5px solid #e0ddd6; }
-  .result-section h2 { font-size: 16px; font-weight: 600; margin-bottom: 1rem; color: #1a1a1a; }
-  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-  .bar-label { font-size: 14px; color: #444; min-width: 140px; }
-  .bar-bg { flex: 1; height: 10px; background: #eee; border-radius: 5px; overflow: hidden; }
-  .bar-fill { height: 100%; background: #7F77DD; border-radius: 5px; transition: width 0.8s ease; }
-  .bar-count { font-size: 13px; color: #888; min-width: 24px; text-align: right; }
-  .winner-badge { display: inline-block; background: #EEEDFE; color: #3C3489; border-radius: 20px; padding: 6px 16px; font-size: 14px; font-weight: 600; margin-bottom: 1rem; }
   .name-input { width: 100%; border: 1.5px solid #e0ddd6; border-radius: 10px; padding: 10px 14px; font-size: 15px; margin-bottom: 1rem; outline: none; transition: border-color 0.15s; }
   .name-input:focus { border-color: #534AB7; }
   .name-label { font-size: 14px; color: #555; margin-bottom: 6px; display: block; }
@@ -53,10 +42,46 @@
   .prog-dot.done { background: #534AB7; }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
   .tag { background: #EEEDFE; color: #3C3489; border-radius: 10px; padding: 2px 8px; font-size: 11px; }
+  .email-input { width: 100%; border: 1.5px solid #e0ddd6; border-radius: 10px; padding: 10px 14px; font-size: 15px; margin-bottom: 1rem; outline: none; transition: border-color 0.15s; }
+  .email-input:focus { border-color: #534AB7; }
+  .success-screen { display: none; text-align: center; }
+  .success-header { background: #3B6D11; color: #fff; border-radius: 16px; padding: 2rem; margin-bottom: 1.5rem; }
+  .success-header h1 { font-size: 24px; margin-bottom: 0.5rem; }
+  .copy-btn { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 8px 12px; font-size: 13px; cursor: pointer; margin-left: 8px; }
+  .copy-btn:hover { background: #e9ecef; }
+  .results-box { background: #f8f9fa; border-radius: 12px; padding: 1rem; margin: 1rem 0; font-family: monospace; font-size: 13px; white-space: pre-line; text-align: left; }
+  .admin-section { background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
+  .admin-btn { background: #e17055; color: white; border: none; border-radius: 8px; padding: 10px 20px; font-size: 14px; cursor: pointer; margin: 5px; }
+  .admin-btn:hover { background: #d63031; }
+  .results-display { background: #f8f9fa; border-radius: 12px; padding: 1rem; margin: 1rem 0; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .bar-label { font-size: 14px; color: #444; min-width: 120px; }
+  .bar-bg { flex: 1; height: 8px; background: #eee; border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; background: #7F77DD; border-radius: 4px; transition: width 0.8s ease; }
+  .bar-count { font-size: 13px; color: #888; min-width: 30px; text-align: right; }
 </style>
 </head>
 <body>
 <div class="container">
+
+  <!-- Admin Panel (nur für Organisator) -->
+  <div id="admin-panel" class="admin-section" style="display:none">
+    <h2>🔧 Organisator-Panel</h2>
+    <p style="font-size:14px;margin-bottom:1rem">Hier kannst du alle Ergebnisse einsehen und verwalten.</p>
+    <button class="admin-btn" onclick="showResults()">📊 Aktuelle Ergebnisse anzeigen</button>
+    <button class="admin-btn" onclick="exportResults()">📧 Gesamtauswertung per E-Mail</button>
+    <button class="admin-btn" onclick="clearAllVotes()">🗑️ Alle Stimmen löschen</button>
+    <button class="admin-btn" onclick="hideAdmin()">❌ Panel schließen</button>
+  </div>
+
+  <!-- Results Display -->
+  <div id="results-display" style="display:none">
+    <div class="section">
+      <h2>📊 Live-Ergebnisse</h2>
+      <div id="live-results"></div>
+      <button class="submit" onclick="hideResults()" style="margin-top:1rem">Zurück zur Umfrage</button>
+    </div>
+  </div>
 
   <!-- Survey Screen -->
   <div id="survey-screen">
@@ -69,6 +94,11 @@
         <span class="chip">120€ Budget</span>
         <span class="chip">März – Mai</span>
       </div>
+      
+      <!-- Admin Access -->
+      <div style="margin-top:1rem">
+        <button onclick="showAdminLogin()" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.3);color:white;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer">Organisator-Zugang</button>
+      </div>
     </div>
 
     <div class="progress">
@@ -76,15 +106,23 @@
       <div class="prog-dot" id="dot1"></div>
       <div class="prog-dot" id="dot2"></div>
       <div class="prog-dot" id="dot3"></div>
+      <div class="prog-dot" id="dot4"></div>
     </div>
 
-    <!-- Step 0: Name -->
+    <!-- Step 0: Name & Email -->
     <div id="step-0" class="step">
       <div class="section">
-        <h2>Dein Name</h2>
-        <p class="sub">Damit wir wissen, wer schon abgestimmt hat</p>
+        <h2>Deine Daten</h2>
+        <p class="sub">Damit wir wissen, wer abgestimmt hat und die Ergebnisse sammeln können</p>
+        
         <label class="name-label">Vor- und Nachname</label>
         <input class="name-input" type="text" id="name-field" placeholder="z.B. Max Mustermann" />
+        
+        <label class="name-label">Deine E-Mail (für Rückfragen)</label>
+        <input class="email-input" type="email" id="email-field" placeholder="max.mustermann@firma.de" />
+        
+        <label class="name-label">E-Mail für Ergebnisse (Organisator)</label>
+        <input class="email-input" type="email" id="organizer-email" placeholder="organisator@firma.de" value="organisator@firma.de" />
       </div>
       <div class="submit-wrap">
         <button class="submit" onclick="nextStep(0)">Weiter →</button>
@@ -201,22 +239,42 @@
         </div>
       </div>
       <div class="submit-wrap">
-        <button class="submit" onclick="submitVote()">Abstimmen ✓</button>
+        <button class="submit" onclick="nextStep(3)">Weiter →</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Zusammenfassung -->
+    <div id="step-4" class="step" style="display:none">
+      <div class="section">
+        <h2>📋 Deine Auswahl</h2>
+        <p class="sub">Prüfe deine Angaben und sende sie ab</p>
+        <div id="summary-content"></div>
+      </div>
+      <div class="submit-wrap">
+        <button class="submit" onclick="submitVote()">Abstimmung senden ✉️</button>
       </div>
     </div>
   </div>
 
-  <!-- Result Screen -->
-  <div id="result-screen" class="result-screen">
-    <div class="result-header">
-      <div style="font-size:40px;margin-bottom:0.5rem">🎉</div>
-      <h1>Danke für deine Stimme!</h1>
-      <p style="opacity:0.85">Aktuelle Ergebnisse (werden live aktualisiert)</p>
+  <!-- Success Screen -->
+  <div id="success-screen" class="success-screen">
+    <div class="success-header">
+      <div style="font-size:40px;margin-bottom:0.5rem">✅</div>
+      <h1>Abstimmung gesendet!</h1>
+      <p style="opacity:0.85">Deine Stimme wurde gespeichert und per E-Mail übermittelt</p>
     </div>
-    <div id="results-content"></div>
+    
+    <div class="section">
+      <h2>📊 Deine Antworten</h2>
+      <div id="final-summary" class="results-box"></div>
+    </div>
+
     <div class="section" style="text-align:center">
-      <p style="font-size:14px;color:#888">Schick diesen Link an alle Kollegen:<br>
-      <strong id="page-url" style="color:#534AB7;font-size:13px;word-break:break-all"></strong></p>
+      <p style="font-size:14px;color:#888">Teile diesen Link mit deinen Kollegen:</p>
+      <div style="display:flex;align-items:center;justify-content:center;margin-top:8px">
+        <input type="text" id="share-url" readonly style="flex:1;max-width:400px;padding:8px;border:1px solid #ddd;border-radius:6px;font-size:12px;background:#f8f9fa">
+        <button class="copy-btn" onclick="copyUrl()">📋 Kopieren</button>
+      </div>
     </div>
   </div>
 
@@ -227,15 +285,16 @@
   let currentStep = 0;
   let selections = { monat: null, event: [], akt: [] };
 
-  document.getElementById('page-url').textContent = window.location.href;
+  document.getElementById('share-url').value = window.location.href;
 
+  // Lokale Speicherung für Live-Ergebnisse
   function getVotes() {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) { return {}; }
   }
 
-  function saveVote(name, sel) {
+  function saveVote(name, data) {
     const votes = getVotes();
-    votes[name] = { ...sel, ts: Date.now() };
+    votes[name] = { ...data, timestamp: new Date().toISOString() };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(votes));
   }
 
@@ -243,6 +302,7 @@
     const group = el.dataset.group;
     const val = el.dataset.val;
     const isRadio = el.classList.contains('radio');
+    
     if (isRadio) {
       document.querySelectorAll(`[data-group="${group}"]`).forEach(e => e.classList.remove('selected'));
       el.classList.add('selected');
@@ -257,13 +317,26 @@
   }
 
   function nextStep(from) {
+    // Validierung
     if (from === 0) {
       const name = document.getElementById('name-field').value.trim();
+      const email = document.getElementById('email-field').value.trim();
+      const orgEmail = document.getElementById('organizer-email').value.trim();
+      
       if (!name) { alert('Bitte gib deinen Namen ein.'); return; }
+      if (!email) { alert('Bitte gib deine E-Mail ein.'); return; }
+      if (!orgEmail) { alert('Bitte gib die Organisator-E-Mail ein.'); return; }
     }
     if (from === 1 && !selections.monat) { alert('Bitte wähle einen Monat aus.'); return; }
     if (from === 2 && selections.event.length === 0) { alert('Bitte wähle mindestens ein Event aus.'); return; }
+    if (from === 3 && selections.akt.length === 0) { alert('Bitte wähle mindestens eine Aktivität aus.'); return; }
 
+    // Zusammenfassung anzeigen
+    if (from === 3) {
+      showSummary();
+    }
+
+    // Nächster Schritt
     document.getElementById('step-' + from).style.display = 'none';
     const next = from + 1;
     document.getElementById('step-' + next).style.display = 'block';
@@ -272,68 +345,233 @@
     window.scrollTo(0,0);
   }
 
-  function submitVote() {
-    if (selections.akt.length === 0) { alert('Bitte wähle mindestens eine Aktivität aus.'); return; }
+  function showSummary() {
     const name = document.getElementById('name-field').value.trim();
-    saveVote(name, selections);
-    showResults();
+    const email = document.getElementById('email-field').value.trim();
+    
+    const summaryHtml = `
+      <div style="background:#f8f9fa;border-radius:12px;padding:1rem;margin:1rem 0">
+        <strong>👤 Name:</strong> ${name}<br>
+        <strong>📧 E-Mail:</strong> ${email}<br><br>
+        <strong>📅 Bevorzugter Monat:</strong> ${selections.monat}<br><br>
+        <strong>🎯 Gewählte Events:</strong><br>
+        ${selections.event.map(e => `• ${e}`).join('<br>')}<br><br>
+        <strong>🎵 Aktivitäten danach:</strong><br>
+        ${selections.akt.map(a => `• ${a}`).join('<br>')}
+      </div>
+    `;
+    
+    document.getElementById('summary-content').innerHTML = summaryHtml;
+  }
+
+  function submitVote() {
+    const name = document.getElementById('name-field').value.trim();
+    const email = document.getElementById('email-field').value.trim();
+    const orgEmail = document.getElementById('organizer-email').value.trim();
+    
+    // Lokal speichern für Live-Ergebnisse
+    saveVote(name, {
+      name: name,
+      email: email,
+      monat: selections.monat,
+      event: selections.event,
+      akt: selections.akt
+    });
+    
+    // E-Mail Inhalt erstellen
+    const emailSubject = `Firmenevent 2025 - Abstimmung von ${name}`;
+    const emailBody = `Hallo!
+
+Hier ist meine Abstimmung für das Firmenevent 2025:
+
+👤 NAME: ${name}
+📧 E-MAIL: ${email}
+
+📅 BEVORZUGTER MONAT:
+${selections.monat}
+
+🎯 GEWÄHLTE EVENTS:
+${selections.event.map(e => `• ${e}`).join('\n')}
+
+🎵 AKTIVITÄTEN DANACH:
+${selections.akt.map(a => `• ${a}`).join('\n')}
+
+---
+Gesendet über die Firmenevent-Umfrage
+Zeitstempel: ${new Date().toLocaleString('de-DE')}`;
+
+    // E-Mail öffnen
+    const mailtoLink = `mailto:${orgEmail}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+    window.location.href = mailtoLink;
+    
+    // Success Screen anzeigen
+    setTimeout(() => {
+      document.getElementById('survey-screen').style.display = 'none';
+      document.getElementById('success-screen').style.display = 'block';
+      document.getElementById('final-summary').textContent = emailBody;
+      window.scrollTo(0,0);
+    }, 1000);
+  }
+
+  // Admin-Funktionen
+  function showAdminLogin() {
+    const password = prompt('Organisator-Passwort eingeben:');
+    if (password === 'admin2025') {
+      document.getElementById('admin-panel').style.display = 'block';
+    } else if (password !== null) {
+      alert('Falsches Passwort!');
+    }
+  }
+
+  function hideAdmin() {
+    document.getElementById('admin-panel').style.display = 'none';
   }
 
   function showResults() {
-    document.getElementById('survey-screen').style.display = 'none';
-    document.getElementById('result-screen').style.display = 'block';
-    renderResults();
-    window.scrollTo(0,0);
-  }
-
-  function renderResults() {
     const votes = getVotes();
     const names = Object.keys(votes);
-    const monatCount = {}, eventCount = {}, aktCount = {};
-
-    names.forEach(n => {
-      const v = votes[n];
-      if (v.monat) monatCount[v.monat] = (monatCount[v.monat]||0) + 1;
-      (v.event||[]).forEach(e => eventCount[e] = (eventCount[e]||0) + 1);
-      (v.akt||[]).forEach(a => aktCount[a] = (aktCount[a]||0) + 1);
-    });
-
-    const total = names.length || 1;
-
-    function barsHtml(counts) {
-      return Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v]) =>
-        `<div class="bar-row">
-          <span class="bar-label">${k}</span>
-          <div class="bar-bg"><div class="bar-fill" style="width:${Math.round(v/total*100)}%"></div></div>
-          <span class="bar-count">${v}</span>
-        </div>`).join('') || '<p style="font-size:13px;color:#aaa">Noch keine Stimmen</p>';
+    
+    if (names.length === 0) {
+      alert('Noch keine Stimmen vorhanden!');
+      return;
     }
 
-    const topEvent = Object.entries(eventCount).sort((a,b)=>b[1]-a[1])[0];
+    // Ergebnisse berechnen
+    const monatCount = {}, eventCount = {}, aktCount = {};
+    
+    names.forEach(name => {
+      const vote = votes[name];
+      if (vote.monat) monatCount[vote.monat] = (monatCount[vote.monat] || 0) + 1;
+      (vote.event || []).forEach(e => eventCount[e] = (eventCount[e] || 0) + 1);
+      (vote.akt || []).forEach(a => aktCount[a] = (aktCount[a] || 0) + 1);
+    });
 
-    document.getElementById('results-content').innerHTML = `
-      <div class="result-section">
-        <div style="margin-bottom:0.75rem">
-          <span style="font-size:13px;color:#888">${names.length} von 26 haben abgestimmt</span>
-          ${names.length > 0 ? `<br><span style="font-size:12px;color:#aaa">${names.join(', ')}</span>` : ''}
-        </div>
-        ${topEvent ? `<div class="winner-badge">Favorit: ${topEvent[0]}</div>` : ''}
-        <h2>Event-Wahl</h2>
-        ${barsHtml(eventCount)}
+    const total = names.length;
+
+    function createBars(counts, title) {
+      const sorted = Object.entries(counts).sort((a,b) => b[1] - a[1]);
+      const maxVotes = Math.max(...Object.values(counts));
+      
+      return `
+        <h3 style="margin:1rem 0 0.5rem 0;font-size:16px">${title}</h3>
+        ${sorted.map(([option, count]) => `
+          <div class="bar-row">
+            <span class="bar-label">${option}</span>
+            <div class="bar-bg">
+              <div class="bar-fill" style="width:${(count/maxVotes)*100}%"></div>
+            </div>
+            <span class="bar-count">${count}</span>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    const resultsHtml = `
+      <div style="margin-bottom:1rem">
+        <strong>📊 ${total} von 26 Personen haben abgestimmt</strong><br>
+        <small style="color:#666">Teilnehmer: ${names.join(', ')}</small>
       </div>
-      <div class="result-section">
-        <h2>Bevorzugter Monat</h2>
-        ${barsHtml(monatCount)}
-      </div>
-      <div class="result-section">
-        <h2>Aktivität danach</h2>
-        ${barsHtml(aktCount)}
-      </div>
+      
+      ${createBars(monatCount, '📅 Bevorzugter Monat')}
+      ${createBars(eventCount, '🎯 Event-Favoriten')}
+      ${createBars(aktCount, '🎵 Aktivitäten danach')}
     `;
+
+    document.getElementById('live-results').innerHTML = resultsHtml;
+    document.getElementById('results-display').style.display = 'block';
+    document.getElementById('survey-screen').style.display = 'none';
+    document.getElementById('admin-panel').style.display = 'none';
   }
 
-  // Check if already voted
-  const myVote = getVotes()[document.getElementById ? '' : ''];
+  function hideResults() {
+    document.getElementById('results-display').style.display = 'none';
+    document.getElementById('survey-screen').style.display = 'block';
+    document.getElementById('admin-panel').style.display = 'block';
+  }
+
+  function exportResults() {
+    const votes = getVotes();
+    const names = Object.keys(votes);
+    
+    if (names.length === 0) {
+      alert('Noch keine Stimmen vorhanden!');
+      return;
+    }
+
+    // Detaillierte Auswertung erstellen
+    let exportText = `FIRMENEVENT 2025 - GESAMTAUSWERTUNG
+Erstellt am: ${new Date().toLocaleString('de-DE')}
+Teilnehmer: ${names.length} von 26
+
+=== EINZELNE STIMMEN ===
+`;
+
+    names.forEach((name, i) => {
+      const vote = votes[name];
+      exportText += `
+${i+1}. ${vote.name} (${vote.email})
+   Monat: ${vote.monat}
+   Events: ${(vote.event || []).join(', ')}
+   Aktivitäten: ${(vote.akt || []).join(', ')}
+   Zeitstempel: ${new Date(vote.timestamp).toLocaleString('de-DE')}
+`;
+    });
+
+    // Zusammenfassung
+    const monatCount = {}, eventCount = {}, aktCount = {};
+    names.forEach(name => {
+      const vote = votes[name];
+      if (vote.monat) monatCount[vote.monat] = (monatCount[vote.monat] || 0) + 1;
+      (vote.event || []).forEach(e => eventCount[e] = (eventCount[e] || 0) + 1);
+      (vote.akt || []).forEach(a => aktCount[a] = (aktCount[a] || 0) + 1);
+    });
+
+    exportText += `
+
+=== ZUSAMMENFASSUNG ===
+
+BEVORZUGTER MONAT:
+${Object.entries(monatCount).sort((a,b) => b[1] - a[1]).map(([k,v]) => `${k}: ${v} Stimmen (${Math.round(v/names.length*100)}%)`).join('\n')}
+
+EVENT-FAVORITEN:
+${Object.entries(eventCount).sort((a,b) => b[1] - a[1]).map(([k,v]) => `${k}: ${v} Stimmen`).join('\n')}
+
+AKTIVITÄTEN DANACH:
+${Object.entries(aktCount).sort((a,b) => b[1] - a[1]).map(([k,v]) => `${k}: ${v} Stimmen`).join('\n')}
+
+=== EMPFEHLUNG ===
+Gewinner Monat: ${Object.entries(monatCount).sort((a,b) => b[1] - a[1])[0]?.[0] || 'Noch nicht genug Stimmen'}
+Top Event: ${Object.entries(eventCount).sort((a,b) => b[1] - a[1])[0]?.[0] || 'Noch nicht genug Stimmen'}
+`;
+
+    // E-Mail mit Gesamtauswertung
+    const orgEmail = document.getElementById('organizer-email').value || 'organisator@firma.de';
+    const mailtoLink = `mailto:${orgEmail}?subject=${encodeURIComponent('Firmenevent 2025 - Gesamtauswertung')}&body=${encodeURIComponent(exportText)}`;
+    window.location.href = mailtoLink;
+  }
+
+  function clearAllVotes() {
+    if (confirm('Wirklich ALLE Stimmen löschen? Das kann nicht rückgängig gemacht werden!')) {
+      localStorage.removeItem(STORAGE_KEY);
+      alert('Alle Stimmen wurden gelöscht.');
+    }
+  }
+
+  function copyUrl() {
+    const urlField = document.getElementById('share-url');
+    urlField.select();
+    document.execCommand('copy');
+    
+    const btn = event.target;
+    const originalText = btn.textContent;
+    btn.textContent = '✅ Kopiert!';
+    btn.style.background = '#d4edda';
+    
+    setTimeout(() => {
+      btn.textContent = originalText;
+      btn.style.background = '#f8f9fa';
+    }, 2000);
+  }
 </script>
 </body>
 </html>
