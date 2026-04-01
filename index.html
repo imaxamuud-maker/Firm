@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Firmenevent 2025 – Abstimmung</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #F5F4F0; min-height: 100vh; padding: 2rem 1rem; color: #1a1a1a; }
+  .container { max-width: 680px; margin: 0 auto; }
+  .header { background: #534AB7; color: #fff; border-radius: 16px; padding: 2rem; margin-bottom: 1.5rem; }
+  .header h1 { font-size: 26px; font-weight: 600; margin-bottom: 0.5rem; }
+  .header p { font-size: 15px; opacity: 0.85; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 1rem; }
+  .chip { background: rgba(255,255,255,0.2); border-radius: 20px; padding: 4px 12px; font-size: 13px; }
+  .section { background: #fff; border-radius: 16px; padding: 1.5rem; margin-bottom: 1rem; border: 0.5px solid #e0ddd6; }
+  .section h2 { font-size: 17px; font-weight: 600; margin-bottom: 0.25rem; color: #1a1a1a; }
+  .section .sub { font-size: 13px; color: #888; margin-bottom: 1.2rem; }
+  .options { display: grid; gap: 10px; }
+  .opt { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px solid #e0ddd6; border-radius: 12px; cursor: pointer; transition: all 0.15s; user-select: none; }
+  .opt:hover { border-color: #AFA9EC; background: #FAFAFA; }
+  .opt.selected { border-color: #534AB7; background: #EEEDFE; }
+  .opt-icon { font-size: 22px; min-width: 28px; text-align: center; }
+  .opt-text { flex: 1; }
+  .opt-title { font-size: 15px; font-weight: 500; color: #1a1a1a; }
+  .opt-desc { font-size: 12px; color: #888; margin-top: 2px; }
+  .opt-badge { font-size: 12px; color: #534AB7; font-weight: 500; margin-top: 2px; }
+  .check { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #ccc; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
+  .opt.selected .check { background: #534AB7; border-color: #534AB7; color: #fff; }
+  .check::after { content: '✓'; font-size: 12px; opacity: 0; }
+  .opt.selected .check::after { opacity: 1; }
+  .radio .check { border-radius: 50%; }
+  .submit-wrap { margin-top: 1.5rem; text-align: center; }
+  .submit { background: #534AB7; color: #fff; border: none; border-radius: 12px; padding: 14px 40px; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; transition: background 0.15s; }
+  .submit:hover { background: #3C3489; }
+  .submit:disabled { background: #ccc; cursor: default; }
+  .result-screen { display: none; }
+  .result-header { background: #3B6D11; color: #fff; border-radius: 16px; padding: 2rem; margin-bottom: 1.5rem; text-align: center; }
+  .result-header h1 { font-size: 24px; margin-bottom: 0.5rem; }
+  .result-section { background: #fff; border-radius: 16px; padding: 1.5rem; margin-bottom: 1rem; border: 0.5px solid #e0ddd6; }
+  .result-section h2 { font-size: 16px; font-weight: 600; margin-bottom: 1rem; color: #1a1a1a; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .bar-label { font-size: 14px; color: #444; min-width: 140px; }
+  .bar-bg { flex: 1; height: 10px; background: #eee; border-radius: 5px; overflow: hidden; }
+  .bar-fill { height: 100%; background: #7F77DD; border-radius: 5px; transition: width 0.8s ease; }
+  .bar-count { font-size: 13px; color: #888; min-width: 24px; text-align: right; }
+  .winner-badge { display: inline-block; background: #EEEDFE; color: #3C3489; border-radius: 20px; padding: 6px 16px; font-size: 14px; font-weight: 600; margin-bottom: 1rem; }
+  .name-input { width: 100%; border: 1.5px solid #e0ddd6; border-radius: 10px; padding: 10px 14px; font-size: 15px; margin-bottom: 1rem; outline: none; transition: border-color 0.15s; }
+  .name-input:focus { border-color: #534AB7; }
+  .name-label { font-size: 14px; color: #555; margin-bottom: 6px; display: block; }
+  .progress { display: flex; gap: 6px; margin-bottom: 1.5rem; }
+  .prog-dot { flex: 1; height: 4px; border-radius: 2px; background: #e0ddd6; }
+  .prog-dot.done { background: #534AB7; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .tag { background: #EEEDFE; color: #3C3489; border-radius: 10px; padding: 2px 8px; font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Survey Screen -->
+  <div id="survey-screen">
+    <div class="header">
+      <h1>🎉 Firmenevent 2025</h1>
+      <p>Stimm ab und hilf uns, das perfekte Event zu planen!</p>
+      <div class="chips">
+        <span class="chip">26 Personen</span>
+        <span class="chip">Frankfurt / Rhein-Main</span>
+        <span class="chip">120€ Budget</span>
+        <span class="chip">März – Mai</span>
+      </div>
+    </div>
+
+    <div class="progress">
+      <div class="prog-dot done" id="dot0"></div>
+      <div class="prog-dot" id="dot1"></div>
+      <div class="prog-dot" id="dot2"></div>
+      <div class="prog-dot" id="dot3"></div>
+    </div>
+
+    <!-- Step 0: Name -->
+    <div id="step-0" class="step">
+      <div class="section">
+        <h2>Dein Name</h2>
+        <p class="sub">Damit wir wissen, wer schon abgestimmt hat</p>
+        <label class="name-label">Vor- und Nachname</label>
+        <input class="name-input" type="text" id="name-field" placeholder="z.B. Max Mustermann" />
+      </div>
+      <div class="submit-wrap">
+        <button class="submit" onclick="nextStep(0)">Weiter →</button>
+      </div>
+    </div>
+
+    <!-- Step 1: Monat -->
+    <div id="step-1" class="step" style="display:none">
+      <div class="section">
+        <h2>📅 Wann soll das Event sein?</h2>
+        <p class="sub">Wähle deinen bevorzugten Monat (1 Auswahl)</p>
+        <div class="options" id="opts-monat">
+          <div class="opt radio" data-group="monat" data-val="März" onclick="selectOpt(this)">
+            <span class="opt-icon">❄️</span>
+            <div class="opt-text"><div class="opt-title">März 2025</div><div class="opt-desc">Frühlingsstart, noch frisch</div></div>
+            <div class="check"></div>
+          </div>
+          <div class="opt radio" data-group="monat" data-val="April" onclick="selectOpt(this)">
+            <span class="opt-icon">🌸</span>
+            <div class="opt-text"><div class="opt-title">April 2025</div><div class="opt-desc">Perfektes Wetter, Frühling</div></div>
+            <div class="check"></div>
+          </div>
+          <div class="opt radio" data-group="monat" data-val="Mai" onclick="selectOpt(this)">
+            <span class="opt-icon">🌞</span>
+            <div class="opt-text"><div class="opt-title">Mai 2025</div><div class="opt-desc">Warm, vor dem Sommer</div></div>
+            <div class="check"></div>
+          </div>
+        </div>
+      </div>
+      <div class="submit-wrap">
+        <button class="submit" onclick="nextStep(1)">Weiter →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Event -->
+    <div id="step-2" class="step" style="display:none">
+      <div class="section">
+        <h2>🎯 Welches Event gefällt dir?</h2>
+        <p class="sub">Mehrfachauswahl möglich</p>
+        <div class="options" id="opts-event">
+          <div class="opt" data-group="event" data-val="Weinprobe & Dinner" onclick="selectOpt(this)">
+            <span class="opt-icon">🍷</span>
+            <div class="opt-text"><div class="opt-title">Weinprobe & Dinner</div><div class="opt-desc">Geführte Weinprobe mit 3-Gang-Menü</div><div class="opt-badge">~95€/Person · 3–4h</div><div class="tags"><span class="tag">Essen</span><span class="tag">Team</span></div></div>
+            <div class="check"></div>
+          </div>
+          <div class="opt" data-group="event" data-val="Kochkurs" onclick="selectOpt(this)">
+            <span class="opt-icon">🍕</span>
+            <div class="opt-text"><div class="opt-title">Kochkurs</div><div class="opt-desc">Gemeinsam kochen & essen</div><div class="opt-badge">~80€/Person · 3h</div><div class="tags"><span class="tag">Essen</span><span class="tag">Team</span></div></div>
+            <div class="check"></div>
+          </div>
+          <div class="opt" data-group="event" data-val="Mainschifffahrt" onclick="selectOpt(this)">
+            <span class="opt-icon">🚤</span>
+            <div class="opt-text"><div class="opt-title">Mainschifffahrt</div><div class="opt-desc">Bootsrundfahrt mit Catering</div><div class="opt-badge">~110€/Person · 3h</div><div class="tags"><span class="tag">Party</span><span class="tag">Outdoor</span></div></div>
+            <div class="check"></div>
+          </div>
+          <div class="opt" data-group="event" data-val="Escape Room + Bar" onclick="selectOpt(this)">
+            <span class="opt-icon">🎯</span>
+            <div class="opt-text"><div class="opt-title">Escape Room + Bar</div><div class="opt-desc">Rätsel lösen & Afterparty</div><div class="opt-badge">~60€/Person · 4h</div><div class="tags"><span class="tag">Party</span><span class="tag">Team</span></div></div>
+            <div class="check"></div>
+          </div>
+          <div class="opt" data-group="event" data-val="Bowling & Buffet" onclick="selectOpt(this)">
+            <span class="opt-icon">🎳</span>
+            <div class="opt-text"><div class="opt-title">Bowling & Buffet</div><div class="opt-desc">Turnier + Grillbuffet danach</div><div class="opt-badge">~70€/Person · 3h</div><div class="tags"><span class="tag">Party</span><span class="tag">Sport</span></div></div>
+            <div class="check"></div>
+          </div>
+          <div class="opt" data-group="event" data-val="Comedy-Abend" onclick="selectOpt(this)">
+            <span class="opt-icon">🎭</span>
+            <div class="opt-text"><div class="opt-title">Comedy-Abend</div><div class="opt-desc">Show + Dinner im Theater</div><div class="opt-badge">~100€/Person · 3h</div><div class="tags"><span class="tag">Party</span><span class="tag">Essen</span></div></div>
+            <div class="check"></div>
+          </div>
+          <div class="opt" data-group="event" data-val="Brauerei-Tour" onclick="selectOpt(this)">
+            <span class="opt-icon">🍻</span>
+            <div class="opt-text"><div class="opt-title">Brauerei-Tour</div><div class="opt-desc">Führung + Bierverkostung + Buffet</div><div class="opt-badge">~75€/Person · 3h</div><div class="tags"><span class="tag">Party</span><span class="tag">Essen</span></div></div>
+            <div class="check"></div>
+          </div>
+          <div class="opt" data-group="event" data-val="Sport-Olympiade" onclick="selectOpt(this)">
+            <span class="opt-icon">🏓</span>
+            <div class="opt-text"><div class="opt-title">Sport-Olympiade</div><div class="opt-desc">Tischtennis, Dart & Grill</div><div class="opt-badge">~55€/Person · 4h</div><div class="tags"><span class="tag">Sport</span><span class="tag">Team</span></div></div>
+            <div class="check"></div>
+          </div>
+        </div>
+      </div>
+      <div class="submit-wrap">
+        <button class="submit" onclick="nextStep(2)">Weiter →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Aktivität -->
+    <div id="step-3" class="step" style="display:none">
+      <div class="section">
+        <h2>🎵 Was soll danach passieren?</h2>
+        <p class="sub">Mehrfachauswahl möglich</p>
+        <div class="options" id="opts-akt">
+          <div class="opt" data-group="akt" data-val="Tanzen" onclick="selectOpt(this)">
+            <span class="opt-icon">💃</span>
+            <div class="opt-text"><div class="opt-title">Nach dem Essen tanzen</div></div>
+            <div class="check"></div>
+          </div>
+          <div class="opt" data-group="akt" data-val="Gesellschaftsspiele" onclick="selectOpt(this)">
+            <span class="opt-icon">🎲</span>
+            <div class="opt-text"><div class="opt-title">Gesellschaftsspiele</div></div>
+            <div class="check"></div>
+          </div>
+          <div class="opt" data-group="akt" data-val="Karaoke" onclick="selectOpt(this)">
+            <span class="opt-icon">🎤</span>
+            <div class="opt-text"><div class="opt-title">Karaoke</div></div>
+            <div class="check"></div>
+          </div>
+          <div class="opt" data-group="akt" data-val="Quatschen" onclick="selectOpt(this)">
+            <span class="opt-icon">💬</span>
+            <div class="opt-text"><div class="opt-title">Einfach quatschen & entspannen</div></div>
+            <div class="check"></div>
+          </div>
+        </div>
+      </div>
+      <div class="submit-wrap">
+        <button class="submit" onclick="submitVote()">Abstimmen ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result Screen -->
+  <div id="result-screen" class="result-screen">
+    <div class="result-header">
+      <div style="font-size:40px;margin-bottom:0.5rem">🎉</div>
+      <h1>Danke für deine Stimme!</h1>
+      <p style="opacity:0.85">Aktuelle Ergebnisse (werden live aktualisiert)</p>
+    </div>
+    <div id="results-content"></div>
+    <div class="section" style="text-align:center">
+      <p style="font-size:14px;color:#888">Schick diesen Link an alle Kollegen:<br>
+      <strong id="page-url" style="color:#534AB7;font-size:13px;word-break:break-all"></strong></p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const STORAGE_KEY = 'firmenevent2025_votes';
+  let currentStep = 0;
+  let selections = { monat: null, event: [], akt: [] };
+
+  document.getElementById('page-url').textContent = window.location.href;
+
+  function getVotes() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) { return {}; }
+  }
+
+  function saveVote(name, sel) {
+    const votes = getVotes();
+    votes[name] = { ...sel, ts: Date.now() };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(votes));
+  }
+
+  function selectOpt(el) {
+    const group = el.dataset.group;
+    const val = el.dataset.val;
+    const isRadio = el.classList.contains('radio');
+    if (isRadio) {
+      document.querySelectorAll(`[data-group="${group}"]`).forEach(e => e.classList.remove('selected'));
+      el.classList.add('selected');
+      selections.monat = val;
+    } else {
+      el.classList.toggle('selected');
+      const arr = selections[group];
+      const idx = arr.indexOf(val);
+      if (idx > -1) arr.splice(idx, 1);
+      else arr.push(val);
+    }
+  }
+
+  function nextStep(from) {
+    if (from === 0) {
+      const name = document.getElementById('name-field').value.trim();
+      if (!name) { alert('Bitte gib deinen Namen ein.'); return; }
+    }
+    if (from === 1 && !selections.monat) { alert('Bitte wähle einen Monat aus.'); return; }
+    if (from === 2 && selections.event.length === 0) { alert('Bitte wähle mindestens ein Event aus.'); return; }
+
+    document.getElementById('step-' + from).style.display = 'none';
+    const next = from + 1;
+    document.getElementById('step-' + next).style.display = 'block';
+    document.getElementById('dot' + next).classList.add('done');
+    currentStep = next;
+    window.scrollTo(0,0);
+  }
+
+  function submitVote() {
+    if (selections.akt.length === 0) { alert('Bitte wähle mindestens eine Aktivität aus.'); return; }
+    const name = document.getElementById('name-field').value.trim();
+    saveVote(name, selections);
+    showResults();
+  }
+
+  function showResults() {
+    document.getElementById('survey-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'block';
+    renderResults();
+    window.scrollTo(0,0);
+  }
+
+  function renderResults() {
+    const votes = getVotes();
+    const names = Object.keys(votes);
+    const monatCount = {}, eventCount = {}, aktCount = {};
+
+    names.forEach(n => {
+      const v = votes[n];
+      if (v.monat) monatCount[v.monat] = (monatCount[v.monat]||0) + 1;
+      (v.event||[]).forEach(e => eventCount[e] = (eventCount[e]||0) + 1);
+      (v.akt||[]).forEach(a => aktCount[a] = (aktCount[a]||0) + 1);
+    });
+
+    const total = names.length || 1;
+
+    function barsHtml(counts) {
+      return Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v]) =>
+        `<div class="bar-row">
+          <span class="bar-label">${k}</span>
+          <div class="bar-bg"><div class="bar-fill" style="width:${Math.round(v/total*100)}%"></div></div>
+          <span class="bar-count">${v}</span>
+        </div>`).join('') || '<p style="font-size:13px;color:#aaa">Noch keine Stimmen</p>';
+    }
+
+    const topEvent = Object.entries(eventCount).sort((a,b)=>b[1]-a[1])[0];
+
+    document.getElementById('results-content').innerHTML = `
+      <div class="result-section">
+        <div style="margin-bottom:0.75rem">
+          <span style="font-size:13px;color:#888">${names.length} von 26 haben abgestimmt</span>
+          ${names.length > 0 ? `<br><span style="font-size:12px;color:#aaa">${names.join(', ')}</span>` : ''}
+        </div>
+        ${topEvent ? `<div class="winner-badge">Favorit: ${topEvent[0]}</div>` : ''}
+        <h2>Event-Wahl</h2>
+        ${barsHtml(eventCount)}
+      </div>
+      <div class="result-section">
+        <h2>Bevorzugter Monat</h2>
+        ${barsHtml(monatCount)}
+      </div>
+      <div class="result-section">
+        <h2>Aktivität danach</h2>
+        ${barsHtml(aktCount)}
+      </div>
+    `;
+  }
+
+  // Check if already voted
+  const myVote = getVotes()[document.getElementById ? '' : ''];
+</script>
+</body>
+</html>
